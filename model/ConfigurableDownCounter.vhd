@@ -1,43 +1,47 @@
--- Ê¹ÓÃIEEE¿â
+-- Ê¹ï¿½ï¿½IEEEï¿½ï¿½
 Library IEEE;
 Use IEEE.std_logic_1164.ALL;
 
--- ÊµÌå¶¨Òå²¿·Ö
+-- Êµï¿½å¶¨ï¿½å²¿ï¿½ï¿½
 ENTITY ConfigurableDownCounter IS
     Generic(
-        CounterMax : Integer := 40     -- ¼ÆÊýÆ÷³õÊ¼Öµ
+        CounterMax : Integer := 40     -- ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê¼Öµ
     );
     Port(
-        clk       : IN  Std_logic;              -- Ê±ÖÓÊäÈëÐÅºÅ
-        enable    : IN  Std_logic;              -- Æô¶¯µÝ¼õÐÅºÅ£¬'1'Ê±¿ªÊ¼µÝ¼õ
-        q_units   : OUT Integer Range 0 to 9;   -- ¸öÎ»ÊýÊä³ö£¬·¶Î§ 0-9
-        q_tens    : OUT Integer Range 0 to 9;   -- Ê®Î»ÊýÊä³ö£¬·¶Î§ 0-9
-        zero_flag : OUT Std_logic               -- µ±¼ÆÊýµ½0Ê±£¬Êä³ö¸ßµçÆ½
+        clk       : IN  Std_logic;              -- Ê±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Åºï¿½
+        enable    : IN  Std_logic;              -- ï¿½ï¿½ï¿½ï¿½ï¿½Ý¼ï¿½ï¿½ÅºÅ£ï¿½'1'Ê±ï¿½ï¿½Ê¼ï¿½Ý¼ï¿½
+        reset     : IN  Std_logic;
+        q_units   : OUT Integer Range 0 to 9;   -- ï¿½ï¿½Î»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Î§ 0-9
+        q_tens    : OUT Integer Range 0 to 9;   -- Ê®Î»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Î§ 0-9
+        zero_flag : OUT Std_logic               -- ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½0Ê±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ßµï¿½Æ½
     );
 END ConfigurableDownCounter;
 
--- ÌåÏµ½á¹¹¶¨Òå
+-- ï¿½ï¿½Ïµï¿½á¹¹ï¿½ï¿½ï¿½ï¿½
 ARCHITECTURE Behavior OF ConfigurableDownCounter IS
-    -- ÄÚ²¿±äÁ¿£¬±£´æ¸öÎ»ºÍÊ®Î»
-    Signal unit_digit : Integer Range 0 to 9 := CounterMax mod 10;  -- ¸öÎ»Êý
-    Signal ten_digit  : Integer Range 0 to 9 := CounterMax / 10;    -- Ê®Î»Êý
+    -- ï¿½Ú²ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Î»ï¿½ï¿½Ê®Î»
+    Signal unit_digit : Integer Range 0 to 9 := CounterMax mod 10;  -- ï¿½ï¿½Î»ï¿½ï¿½
+    Signal ten_digit  : Integer Range 0 to 9 := CounterMax / 10;    -- Ê®Î»ï¿½ï¿½
 BEGIN
-    -- ¼ÆÊýÆ÷¹ý³Ì¿é£¬Ã¿¸öÊ±ÖÓÖÜÆÚ¼ì²â enable ÐÅºÅ
+    -- ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ì¿é£¬Ã¿ï¿½ï¿½Ê±ï¿½ï¿½ï¿½ï¿½ï¿½Ú¼ï¿½ï¿½ enable ï¿½Åºï¿½
     Process(clk)
     Begin
-        -- ½öÔÚ enable Îª¸ßµçÆ½Ê±µÝ¼õ
-        If (clk'Event And clk = '1') Then
+        If (reset = '1') Then
+            unit_digit <= CounterMax mod 10;;
+            ten_digit  <= CounterMax / 10;
+        -- ï¿½ï¿½ï¿½ï¿½ enable Îªï¿½ßµï¿½Æ½Ê±ï¿½Ý¼ï¿½
+        Elsif (clk'Event And clk = '1') Then
             If enable = '1' Then
-                -- Èç¹û¸öÎ»Êý´óÓÚ0£¬µÝ¼õ¸öÎ»
+                -- ï¿½ï¿½ï¿½ï¿½ï¿½Î»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½0ï¿½ï¿½ï¿½Ý¼ï¿½ï¿½ï¿½Î»
                 If unit_digit > 0 Then
                     unit_digit <= unit_digit - 1;
                 Else
-                    -- ¸öÎ»ÊýÎª0£¬¼ì²éÊ®Î»Êý
+                    -- ï¿½ï¿½Î»ï¿½ï¿½Îª0ï¿½ï¿½ï¿½ï¿½ï¿½Ê®Î»ï¿½ï¿½
                     If ten_digit > 0 Then
-                        unit_digit <= 9;      -- ÖØÖÃ¸öÎ»ÊýÎª9
-                        ten_digit <= ten_digit - 1;  -- µÝ¼õÊ®Î»
+                        unit_digit <= 9;      -- ï¿½ï¿½ï¿½Ã¸ï¿½Î»ï¿½ï¿½Îª9
+                        ten_digit <= ten_digit - 1;  -- ï¿½Ý¼ï¿½Ê®Î»
                     Else
-                        -- Èç¹ûÊ®Î»ºÍ¸öÎ»¶¼Îª0£¬Ôò±£³ÖÎª0
+                        -- ï¿½ï¿½ï¿½Ê®Î»ï¿½Í¸ï¿½Î»ï¿½ï¿½Îª0ï¿½ï¿½ï¿½ò±£³ï¿½Îª0
                         unit_digit <= 0;
                         ten_digit <= 0;
                     End If;
@@ -46,11 +50,11 @@ BEGIN
         End If;
     End Process;
 
-    -- ½«¸öÎ»ºÍÊ®Î»ÊýÊä³öµ½¶Ë¿Ú
+    -- ï¿½ï¿½ï¿½ï¿½Î»ï¿½ï¿½Ê®Î»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ë¿ï¿½
     q_units <= unit_digit;
     q_tens <= ten_digit;
 
-    -- µ±¼ÆÊýÖµÎª0Ê±£¬zero_flag Êä³ö¸ßµçÆ½£¬·ñÔòÊä³öµÍµçÆ½
+    -- ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ÖµÎª0Ê±ï¿½ï¿½zero_flag ï¿½ï¿½ï¿½ï¿½ßµï¿½Æ½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Íµï¿½Æ½
     zero_flag <= '1' when (unit_digit = 0 and ten_digit = 0) else '0';
 END Behavior;
 
